@@ -1,0 +1,11 @@
+name: Testing github workflows 
+
+on : push
+
+jobs:
+ init:
+  runs-on: ubuntu-latest
+  #runs-on: self-hosted
+  steps:
+   -run: echo 'hello Asma'
+   -run: echo $HOSTNAME
