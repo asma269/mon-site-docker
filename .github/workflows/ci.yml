@@ -1,11 +1,44 @@
-name: Testing github workflows 
+name: CI Docker Build & Push
 
-on : push
+on:
+  push:
+    branches:
+      - main 
 
 jobs:
- init:
-  runs-on: ubuntu-latest
-  #runs-on: self-hosted
-  steps:
-   -run: echo 'hello Asma'
-   -run: echo $HOSTNAME
+  docker:
+    runs-on: ubuntu-latest
+
+    #environment: dev
+
+    env:
+      IMAGE_NAME: ci-html-demo
+      IMAGE_TAG: latest
+      DOCKER_REGISTRY: asma269
+
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v4
+      
+      - name: Test Varibales
+        run: |
+          echo "Varibale MYVAR  ${{ vars.MYVAR }} "
+          echo "Varibale IMAGE_NAME $IMAGE_NAME"
+          echo "Varibale DOCKER_REGISTRY  $DOCKER_REGISTRY "
+
+
+      - name: Connexion à Docker Hub
+        run: |
+          echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+
+      - name: Build de l’image Docker
+        run: |
+          docker build -t $DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG .
+        
+      - name: Test de l’image Docker
+        run: |
+          docker image ls $DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG 
+
+      - name: Push de l’image Docker
+        run: |
+          docker push $DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG
